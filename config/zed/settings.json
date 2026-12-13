@@ -1,0 +1,40 @@
+{
+  "auto_install_extensions": {
+    "catppuccin": true,
+    "catppuccin-icons": true,
+    "dart": true,
+    "emmet": true,
+    "html": true,
+    "sql": true,
+    "toml": true
+  },
+  "theme": "Catppuccin Latte - No Italics",
+  "icon_theme": {
+    "mode": "system",
+    "light": "Catppuccin Latte Monochrome",
+    "dark": "Catppuccin Macchiato Monochrome"
+  },
+  "buffer_font_family": "UbuntuMono Nerd Font",
+  "buffer_font_size": 15,
+  "buffer_line_height": "standard",
+  "ui_font_size": 15,
+  "terminal": {
+    "font_family": "UbuntuMono Nerd Font"
+  },
+  "base_keymap": "VSCode",
+  "helix_mode": true,
+  "vim_mode": false,
+  "which_key": {
+    "enabled": true
+  },
+  "cli_default_open_behavior": "existing_window",
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "disable_ai": true,
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+    "anthropic_retention": false
+  }
+}
