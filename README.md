@@ -4,7 +4,7 @@ Personal dotfiles for macOS & Linux, paired with [aqua256/bootstrap](https://git
 
 ## Included Configurations
 
-- **Zsh** (`zsh/.zprofile`, `zsh/.zshrc`): Homebrew environment, Zinit plugins (`zsh-completions`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `OMZP::git`, `OMZP::eza`), `bat`/`eza` aliases, and activation for `mise`, `fzf`, `zoxide`, and `starship`. Machine-specific overrides can be placed in `~/.zshrc.local`.
+- **Zsh** (`zsh/.zprofile`, `zsh/.zshrc`): Homebrew environment, deduplicated `PATH`, persistent shared history, Zinit plugins (`zsh-completions`, `OMZL::git.zsh`, `OMZP::git`, `fzf-tab`, `zsh-autosuggestions`, `fast-syntax-highlighting`), `bat`/`eza` aliases, cached `compinit`, and activation for `mise`, `fzf`, `zoxide`, and `starship`. Machine-specific overrides can be placed in `~/.zshrc.local`.
 - **Git** (`git/.gitconfig`): Default `main` branch, SSH commit signing (`~/.ssh/id_ed25519.pub`), `git lg` graph alias, and HTTP buffer tuning. Machine-specific overrides can be placed in `~/.gitconfig.local`.
 - **Mise** (`config/mise/config.toml`): Global language toolchains (`go`, `node` LTS, `pnpm`, `rust`).
 - **Ghostty** (`config/ghostty/config`): `UbuntuMono Nerd Font` terminal typography.

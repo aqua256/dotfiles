@@ -1,23 +1,37 @@
+typeset -U path PATH
 export PATH="$HOME/.local/bin:$PATH"
 
+# History
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS SHARE_HISTORY
+
+# Zinit plugin manager
 ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
 if [ ! -d "$ZINIT_HOME" ]; then
     mkdir -p "$(dirname "$ZINIT_HOME")"
-    git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+    git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME" || true
 fi
-source "$ZINIT_HOME/zinit.zsh"
+if [ -f "$ZINIT_HOME/zinit.zsh" ]; then
+    source "$ZINIT_HOME/zinit.zsh"
+fi
 
-zinit light zsh-users/zsh-completions
-zinit light zsh-users/zsh-autosuggestions
-zinit light zsh-users/zsh-syntax-highlighting
-zinit snippet OMZP::git
+# Completions and Oh My Zsh git helpers (loaded before compinit)
+if (( $+functions[zinit] )); then
+    zinit ice blockf
+    zinit light zsh-users/zsh-completions
+
+    zinit snippet OMZL::git.zsh
+    zinit snippet OMZP::git
+fi
 
 # ls, ll, la and tree aliases via eza
 if command -v eza &> /dev/null; then
-    zstyle ':omz:plugins:eza' 'icons' yes
-    zstyle ':omz:plugins:eza' 'git-status' yes
-    zinit snippet OMZP::eza
-    alias tree="eza --tree --icons"
+    alias ls="eza --icons=auto"
+    alias ll="eza -lh --git --icons=auto"
+    alias la="eza -lah --git --icons=auto"
+    alias tree="eza --tree --icons=auto"
 fi
 
 command -v bat &> /dev/null && alias cat="bat"
@@ -26,13 +40,32 @@ alias ip="ipconfig getifaddr en0"
 # Case-insensitive completion: exact match first, then case-insensitive
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
 
-autoload -Uz compinit && compinit
+# Initialize completions (rebuild .zcompdump once per day) and replay zinit compdefs
+autoload -Uz compinit
+() {
+    setopt local_options extended_glob
+    local zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
+    local -a stale=($zcompdump(#qN.mh+24))
+    if [[ ! -f "$zcompdump" || ${#stale} -gt 0 ]]; then
+        compinit
+    else
+        compinit -C
+    fi
+}
+(( $+functions[zinit] )) && zinit cdreplay -q
 
 # Activate CLI tools (compatible with both Homebrew and standalone installs)
 command -v mise &> /dev/null && eval "$(mise activate zsh)"
 command -v fzf &> /dev/null && eval "$(fzf --zsh)"
 command -v zoxide &> /dev/null && eval "$(zoxide init zsh)"
 command -v starship &> /dev/null && eval "$(starship init zsh)"
+
+# Interactive ZLE plugins (fzf-tab after compinit; syntax highlighting last)
+if (( $+functions[zinit] )); then
+    command -v fzf &> /dev/null && zinit light Aloxaf/fzf-tab
+    zinit light zsh-users/zsh-autosuggestions
+    zinit light zdharma-continuum/fast-syntax-highlighting
+fi
 
 # Machine-local overrides (not tracked in git)
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
