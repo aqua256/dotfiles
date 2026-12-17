@@ -44,10 +44,25 @@ zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
 autoload -Uz compinit
 () {
     setopt local_options extended_glob
+    # Zinit strips go-w on its data dirs for compaudit, but forgets ZSH_CACHE_DIR (~/.cache/zinit)
+    if (( $+functions[zinit] )); then
+        local -a zinit_dirs=(
+            "${ZINIT[HOME_DIR]}"
+            "${ZINIT[COMPLETIONS_DIR]}"
+            "$ZSH_CACHE_DIR"
+            "$ZSH_CACHE_DIR/completions"
+        )
+        local -a insecure_dirs=( $^zinit_dirs(#qN-f:g+w:,-f:o+w:) )
+        if (( ${#insecure_dirs} )); then
+            chmod go-w "${insecure_dirs[@]}" 2>/dev/null || true
+        fi
+    fi
+
     local zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
     local -a stale=($zcompdump(#qN.mh+24))
     if [[ ! -f "$zcompdump" || ${#stale} -gt 0 ]]; then
         compinit
+        [[ -f "$zcompdump" ]] && touch "$zcompdump"
     else
         compinit -C
     fi
